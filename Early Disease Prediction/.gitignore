@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+*.log
+*.class
+*.jar
+*.war
+*.zip
+.mvn/
+!.mvn/wrapper/*
+/backend/src/main/resources/datasets/*.csv
+!backend/src/main/resources/datasets/diabetes_small.csv
+!backend/src/main/resources/datasets/heart_small.csv

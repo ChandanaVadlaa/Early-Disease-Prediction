@@ -1,0 +1,120 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Early Disease Prediction</title>
+  <style>
+    body { font-family: system-ui, Arial; padding: 24px; background: #0b1020; color: #e9ecf1; }
+    h1 { margin-top: 0; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 1000px){ .grid { grid-template-columns: 1fr 1fr; } }
+    .card { background: #121a34; border: 1px solid #233059; border-radius: 16px; padding: 16px; }
+    label { display:block; margin: 8px 0 4px; color: #aab5d9; }
+    input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #2a3764; background:#0d1430; color:#e9ecf1;}
+    button { margin-top: 12px; padding: 10px 14px; border: 0; border-radius: 10px; background: #2a7ade; color: white; cursor:pointer; }
+    .out { margin-top: 10px; font-weight: bold; }
+    .low { color: #8ae6a5; } .high { color: #ff8a8a; }
+    .hint { color:#8ca0d0; font-size: 13px; }
+    a { color: #7fb0ff; }
+  </style>
+</head>
+<body>
+  <h1>🩺 Early Disease Prediction</h1>
+  <p class="hint">Swagger: <a href="/swagger">/swagger</a></p>
+  <div class="grid">
+    <div class="card">
+      <h2>Create Patient</h2>
+      <label>Name <input id="pname" value="Chandana"/></label>
+      <label>Age <input id="page" type="number" value="45"/></label>
+      <label>Gender <input id="pgender" value="F"/></label>
+      <button onclick="createPatient()">Create</button>
+      <div id="pout" class="out"></div>
+    </div>
+    <div class="card">
+      <h2>Diabetes</h2>
+      <label>Patient ID (optional) <input id="pdid" type="number"/></label>
+      <label>Pregnancies <input type="number" id="d1" value="2" /></label>
+      <label>Glucose <input type="number" id="d2" value="120" /></label>
+      <label>Blood Pressure <input type="number" id="d3" value="70" /></label>
+      <label>Skin Thickness <input type="number" id="d4" value="20" /></label>
+      <label>Insulin <input type="number" id="d5" value="85" /></label>
+      <label>BMI <input type="number" step="0.1" id="d6" value="28.5" /></label>
+      <label>DPF <input type="number" step="0.01" id="d7" value="0.35" /></label>
+      <label>Age <input type="number" id="d8" value="45" /></label>
+      <button onclick="predictDiabetes()">Predict</button>
+      <div id="d-out" class="out"></div>
+    </div>
+    <div class="card">
+      <h2>Heart</h2>
+      <label>Patient ID (optional) <input id="phid" type="number"/></label>
+      <label>Age <input type="number" id="h1" value="54" /></label>
+      <label>Sex (0=female,1=male) <input type="number" id="h2" value="1" /></label>
+      <label>Chest Pain Type (0-3) <input type="number" id="h3" value="0" /></label>
+      <label>Resting BP <input type="number" id="h4" value="130" /></label>
+      <label>Cholesterol <input type="number" id="h5" value="246" /></label>
+      <label>FBS (0/1) <input type="number" id="h6" value="0" /></label>
+      <label>Rest ECG (0-2) <input type="number" id="h7" value="1" /></label>
+      <label>Max HR <input type="number" id="h8" value="150" /></label>
+      <label>Exercise Angina (0/1) <input type="number" id="h9" value="0" /></label>
+      <label>Oldpeak <input type="number" step="0.1" id="h10" value="0.5" /></label>
+      <label>Slope (0-2) <input type="number" id="h11" value="2" /></label>
+      <label>CA (0-3) <input type="number" id="h12" value="0" /></label>
+      <label>Thal (0-3) <input type="number" id="h13" value="2" /></label>
+      <button onclick="predictHeart()">Predict</button>
+      <div id="h-out" class="out"></div>
+    </div>
+  </div>
+
+<script>
+async function createPatient(){
+  const body = {name: document.getElementById('pname').value, age: +document.getElementById('page').value, gender: document.getElementById('pgender').value};
+  const r = await fetch('/api/patients', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  document.getElementById('pout').innerText = 'Created patient ID: ' + j.id;
+}
+
+async function predictDiabetes(){
+  const pid = document.getElementById('pdid').value;
+  const body = {
+    pregnancies:+document.getElementById('d1').value,
+    glucose:+document.getElementById('d2').value,
+    bloodPressure:+document.getElementById('d3').value,
+    skinThickness:+document.getElementById('d4').value,
+    insulin:+document.getElementById('d5').value,
+    bmi:+document.getElementById('d6').value,
+    diabetesPedigreeFunction:+document.getElementById('d7').value,
+    age:+document.getElementById('d8').value
+  };
+  const url = '/api/predict/diabetes' + (pid ? ('?patientId='+pid) : '');
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  document.getElementById('d-out').innerHTML = `Risk: ${(j.probability*100).toFixed(1)}% → <span class="${j.label==='HIGH_RISK'?'high':'low'}">${j.label}</span> (id ${j.predictionId})`;
+}
+
+async function predictHeart(){
+  const pid = document.getElementById('phid').value;
+  const body = {
+    age:+document.getElementById('h1').value,
+    sex:+document.getElementById('h2').value,
+    cp:+document.getElementById('h3').value,
+    trestbps:+document.getElementById('h4').value,
+    chol:+document.getElementById('h5').value,
+    fbs:+document.getElementById('h6').value,
+    restecg:+document.getElementById('h7').value,
+    thalach:+document.getElementById('h8').value,
+    exang:+document.getElementById('h9').value,
+    oldpeak:+document.getElementById('h10').value,
+    slope:+document.getElementById('h11').value,
+    ca:+document.getElementById('h12').value,
+    thal:+document.getElementById('h13').value
+  };
+  const url = '/api/predict/heart' + (pid ? ('?patientId='+pid) : '');
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  document.getElementById('h-out').innerHTML = `Risk: ${(j.probability*100).toFixed(1)}% → <span class="${j.label==='HIGH_RISK'?'high':'low'}">${j.label}</span> (id ${j.predictionId})`;
+}
+</script>
+</body>
+</html>

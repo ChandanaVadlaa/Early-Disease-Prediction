@@ -1,0 +1,21 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: edps-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: edps
+      MYSQL_USER: edps
+      MYSQL_PASSWORD: edps123
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - edps_mysql_data:/var/lib/mysql
+volumes:
+  edps_mysql_data:
